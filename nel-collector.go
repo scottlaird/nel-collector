@@ -23,6 +23,7 @@ import (
 var (
 	allowAdditionalBody = flag.Bool("allow_additional_body", false, "Retain unknown `body` fields from clients in the `additional_body` database column?")
 	dbTable             = flag.String("db_table", "", "Name of the database table to write to.")
+	jsonOutput          = flag.Bool("json", false, "Write each report to stdout as a line of JSON, instead of to a database.")
 	listenAddr          = flag.String("listen", ":8080", "Port (and optionally host) to listen for HTTP requests on.")
 	maxMsgSize          = flag.Int("max_message_size", 1<<20, "Maximum number of bytes allowed in a NEL POST request.")
 	metricsListenAddr   = flag.String("metrics_listen", ":18080", "Port (and optionally host) to serve Prometheus metrics")
@@ -56,8 +57,8 @@ func main() {
 
 	// I don't want to set a default for this in code, so let's
 	// fail fast if the DB table name isn't specified.
-	if *dbTable == "" {
-		fmt.Fprintf(os.Stderr, "Must supply --db_table=<tablename> at a minimum\n")
+	if (*dbTable != "") == *jsonOutput {
+		fmt.Fprintf(os.Stderr, "Must supply either --db_table=<tablename> or --json\n")
 		os.Exit(1)
 	}
 
@@ -87,7 +88,12 @@ func main() {
 	// Connect to database.  db.Connect should verify the
 	// connection, so this should give us an error quickly if
 	// something is wrong.
-	db := collector.NewSqlDriver(*dbTable)
+	var db collector.DBConfig
+	if *jsonOutput {
+		db = collector.NewJSONWriter(os.Stdout)
+	} else {
+		db = collector.NewSqlDriver(*dbTable)
+	}
 	err := db.Connect(context.Background())
 	if err != nil {
 		slog.Error("Unable to connect to database", "error", err)

@@ -33,9 +33,12 @@ there, then file an issue and I'll see what I can do to help.
 
 Flags:
 
-- `-db_table=<tablename>`.  **Required**.  Specify the name of the
-  database table that `nel-collector` will write into.  This must
-  exist already.
+- `-db_table=<tablename>`.  Specify the name of the database table
+  that `nel-collector` will write into.  This must exist already.
+  Either this or `-json` is required.
+- `-json`.  Write each report to STDOUT as a line of JSON, instead of
+  to a database.  The field names match the database columns.  This is
+  for use with a log shipper, and `DB_DRIVER` and `DSN` aren't needed.
 - `-listen=[<host>]:<port>`.  Specify which host and port
   `nel-collector` will use to listen for HTTP traffic.  Defaults to
   `:8080`.
@@ -74,7 +77,7 @@ Environment variables:
 
 ### Logging
 
-`nel-collector` should log errors to STDOUT.
+`nel-collector` should log errors to STDERR.
 
 ### Tracing
 
